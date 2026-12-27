@@ -1,6 +1,6 @@
 <div class="book-card">
-  <% const bookLink = book.order_url || `/book/${encodeURIComponent(book.slug)}`; %>
-  <a href="<%= bookLink %>" <%= book.order_url ? 'target="_blank" rel="noopener noreferrer"' : '' %> class="book-card-link" title="<%= book.title %>">
+  <% const bookLink = book.book_url || book.order_url || `/book/${encodeURIComponent(book.slug)}`; %>
+  <a href="<%= bookLink %>" <%- (book.book_url || book.order_url) ? 'target="_blank" rel="noopener noreferrer"' : '' %> class="book-card-link" title="<%= book.title %>">
     <div class="book-cover-wrap">
       <% if (book.cover_image) { %>
         <img src="<%= book.cover_image %>" alt="<%= book.title %>" class="book-cover-img" loading="lazy">
