@@ -6,6 +6,62 @@
   seo: seo
 }) %>
 
+<style>
+  .author-profile-hero-card {
+    margin-bottom: 24px;
+    border-radius: 14px;
+    border: 1px solid var(--admin-border);
+    background: var(--admin-card-bg);
+  }
+  .author-profile-hero-body {
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .author-identity-grid {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 26px;
+    align-items: start;
+  }
+  .author-avatar-col .payasti-image-dropzone {
+    width: 100%;
+    max-width: 220px;
+    min-height: 200px;
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .author-fields-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .author-fields-col .full-span {
+    grid-column: 1 / -1;
+  }
+  .author-literary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 768px) {
+    .author-identity-grid {
+      grid-template-columns: 1fr;
+    }
+    .author-avatar-col .payasti-image-dropzone {
+      max-width: 240px;
+      margin: 0 auto;
+    }
+    .author-fields-col,
+    .author-literary-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
 <% if (typeof error !== 'undefined' && error) { %>
   <div class="admin-alert admin-alert-danger">
     ⚠️ <%= error %>
@@ -19,19 +75,19 @@
 <% } %>
 
 <!-- Author Profile Hero Header -->
-<div class="admin-card" style="margin-bottom: 24px; background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%); border: 1px solid #bbf7d0; border-radius: 14px;">
-  <div class="admin-card-body" style="padding: 22px 26px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px;">
-    <div style="display: flex; align-items: center; gap: 18px;">
+<div class="admin-card author-profile-hero-card">
+  <div class="author-profile-hero-body">
+    <div style="display: flex; align-items: center; gap: 16px;">
       <% if (user.avatar) { %>
-        <img src="<%= user.avatar %>" alt="<%= user.display_name %>" style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 3px solid #16a34a; box-shadow: 0 4px 12px rgba(22,163,74,0.18);">
+        <img src="<%= user.avatar %>" alt="<%= user.display_name %>" style="width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2.5px solid #16a34a; flex-shrink: 0;">
       <% } else { %>
-        <div style="width: 72px; height: 72px; border-radius: 50%; background: #16a34a; color: #fff; font-size: 28px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(22,163,74,0.18);">
+        <div style="width: 64px; height: 64px; border-radius: 50%; background: #16a34a; color: #fff; font-size: 26px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
           <%= user.display_name ? user.display_name.charAt(0) : 'প' %>
         </div>
       <% } %>
       <div>
-        <h2 style="margin: 0 0 4px 0; font-size: 22px; font-weight: 700; color: #0f172a;"><%= user.display_name %></h2>
-        <div style="font-size: 14px; color: #64748b; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <h2 style="margin: 0 0 4px 0; font-size: 22px; font-weight: 700; color: var(--admin-text-main);"><%= user.display_name %></h2>
+        <div style="font-size: 14px; color: var(--admin-text-sub); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
           <span>@<%= user.username %></span>
           <span>•</span>
           <span><%= user.email %></span>
@@ -43,18 +99,18 @@
       </div>
     </div>
 
-    <a href="/author/<%= encodeURIComponent(user.nicename || user.username) %>" target="_blank" class="btn-view-site" style="padding: 9px 18px; font-size: 14px; border-radius: 8px;">
+    <a href="/author/<%= encodeURIComponent(user.nicename || user.username) %>" target="_blank" class="btn-view-site" style="padding: 9px 16px; font-size: 14px; border-radius: 8px;">
       🌐 পাবলিক প্রোফাইল দেখুন &nearr;
     </a>
   </div>
 </div>
 
 <form action="/author/profile" method="POST" enctype="multipart/form-data">
-  <div style="display: grid; grid-template-columns: 1fr; gap: 22px;">
+  <div style="display: flex; flex-direction: column; gap: 22px;">
     
-    <!-- Section 1: Personal & Contact Info -->
+    <!-- Section 1: Personal & Contact Info (Compact Avatar Left + Fields Right) -->
     <div class="admin-card" style="border-radius: 14px;">
-      <div class="admin-card-header" style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 14px 24px;">
+      <div class="admin-card-header" style="padding: 14px 24px;">
         <div class="admin-card-title" style="font-size: 17px;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--admin-primary);">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -65,25 +121,29 @@
       </div>
 
       <div class="admin-card-body" style="padding: 24px;">
-        <div class="admin-form-group" style="margin-bottom: 20px;">
-          <label class="admin-form-label">প্রোফাইল ছবি (Avatar)</label>
-          <div class="payasti-image-dropzone" data-name="avatar" data-initial-url="<%= user.avatar || '' %>" data-prompt="অবতার ছবি ড্র্যাগ করে ছাড়ুন অথবা ক্লিক করুন" data-hint="ক্লিক করে মিডিয়া লাইব্রেরি থেকে ছবি বাছুন"></div>
-        </div>
-
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px;">
-          <div class="admin-form-group" style="margin-bottom: 0;">
-            <label class="admin-form-label">পূর্ণ নাম *</label>
-            <input type="text" name="display_name" class="admin-form-input" value="<%= user.display_name %>" required>
+        <div class="author-identity-grid">
+          <!-- Compact Left Column: Avatar -->
+          <div class="author-avatar-col">
+            <label class="admin-form-label" style="margin-bottom: 8px; display: block;">প্রোফাইল ছবি</label>
+            <div class="payasti-image-dropzone" data-name="avatar" data-initial-url="<%= user.avatar || '' %>" data-prompt="ছবি পরিবর্তন করুন" data-hint="ড্র্যাগ বা ক্লিক করুন"></div>
           </div>
 
-          <div class="admin-form-group" style="margin-bottom: 0;">
-            <label class="admin-form-label">ইমেইল ঠিকানা *</label>
-            <input type="email" name="email" class="admin-form-input" value="<%= user.email %>" required>
-          </div>
+          <!-- Right Column: Name, Email, Phone -->
+          <div class="author-fields-col">
+            <div class="admin-form-group full-span" style="margin-bottom: 0;">
+              <label class="admin-form-label">পূর্ণ নাম *</label>
+              <input type="text" name="display_name" class="admin-form-input" value="<%= user.display_name %>" required>
+            </div>
 
-          <div class="admin-form-group" style="margin-bottom: 0;">
-            <label class="admin-form-label">মোবাইল নম্বর (SMS নোটিফিকেশনের জন্য)</label>
-            <input type="tel" name="phone" class="admin-form-input" value="<%= user.phone || '' %>" placeholder="017XXXXXXXX">
+            <div class="admin-form-group" style="margin-bottom: 0;">
+              <label class="admin-form-label">ইমেইল ঠিকানা *</label>
+              <input type="email" name="email" class="admin-form-input" value="<%= user.email %>" required>
+            </div>
+
+            <div class="admin-form-group" style="margin-bottom: 0;">
+              <label class="admin-form-label">মোবাইল নম্বর (SMS অ্যালার্ট)</label>
+              <input type="tel" name="phone" class="admin-form-input" value="<%= user.phone || '' %>" placeholder="017XXXXXXXX">
+            </div>
           </div>
         </div>
       </div>
@@ -91,9 +151,9 @@
 
     <!-- Section 2: Literary Works (Bio, Published Books, Edited Littlemags) -->
     <div class="admin-card" style="border-radius: 14px;">
-      <div class="admin-card-header" style="background: #f0fdf4; border-bottom: 1px solid #bbf7d0; padding: 14px 24px;">
-        <div class="admin-card-title" style="color: #166534; font-size: 17px;">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <div class="admin-card-header" style="padding: 14px 24px;">
+        <div class="admin-card-title" style="font-size: 17px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--admin-primary);">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
           </svg>
@@ -107,18 +167,14 @@
           <textarea name="bio" class="admin-form-textarea" rows="4" placeholder="আপনার সাহিত্য জীবনের সংক্ষিপ্ত পরিচিতি, জন্মস্থান, পছন্দের বিষয় বা লেখালেখির ধারা সম্পর্কে লিখুন..."><%= user.bio || '' %></textarea>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+        <div class="author-literary-grid">
           <div class="admin-form-group" style="margin-bottom: 0;">
-            <label class="admin-form-label" style="display: flex; align-items: center; gap: 6px;">
-              <span>📚 প্রকাশিত বইসমূহ</span>
-            </label>
+            <label class="admin-form-label">📚 প্রকাশিত বইসমূহ</label>
             <textarea name="published_books" class="admin-form-textarea" rows="4" placeholder="প্রতি লাইনে একটি করে প্রকাশিত বইয়ের নাম ও সাল লিখুন। যেমন:&#10;১. দাহকাল (কবিতা, ২০২৬)&#10;২. ..."><%= user.published_books || '' %></textarea>
           </div>
 
           <div class="admin-form-group" style="margin-bottom: 0;">
-            <label class="admin-form-label" style="display: flex; align-items: center; gap: 6px;">
-              <span>📰 সম্পাদিত লিটলম্যাগ / পত্রিকা</span>
-            </label>
+            <label class="admin-form-label">📰 সম্পাদিত লিটলম্যাগ / পত্রিকা</label>
             <textarea name="edited_littlemags" class="admin-form-textarea" rows="4" placeholder="আপনি যে লিটলম্যাগ বা সাহিত্য পত্রিকা সম্পাদনা করেছেন তার নাম লিখুন। যেমন:&#10;১. পয়স্তি সাহিত্য স্মারক&#10;২. ..."><%= user.edited_littlemags || '' %></textarea>
           </div>
         </div>
@@ -127,7 +183,7 @@
 
     <!-- Section 3: Security & Save -->
     <div class="admin-card" style="border-radius: 14px;">
-      <div class="admin-card-header" style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 14px 24px;">
+      <div class="admin-card-header" style="padding: 14px 24px;">
         <div class="admin-card-title" style="font-size: 17px;">
           <span>🔒 পাসওয়ার্ড পরিবর্তন ও সংরক্ষণ</span>
         </div>
