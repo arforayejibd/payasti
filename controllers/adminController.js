@@ -9,6 +9,7 @@ const { toBengaliNumber, formatBengaliDate, generateCleanExcerpt, calculateReadi
 const { sendAccountApprovedEmail } = require('../services/mailService');
 const { getViewsAnalytics } = require('../helpers/adminAnalyticsHelper');
 const bookApiService = require('../services/bookApiService');
+const { sendGioSms, sendEventSms, DEFAULT_API_KEY, DEFAULT_SENDER_ID } = require('../services/smsService');
 
 // ==========================================
 // 1. DASHBOARD OVERVIEW
@@ -740,6 +741,13 @@ exports.approveUser = async (req, res) => {
       sendAccountApprovedEmail(targetUser).catch(e => {
         console.warn('[MAIL ERROR] approveUser notification email failed:', e.message);
       });
+      if (targetUser.phone) {
+        sendEventSms('giosms_event_user_approved', {
+          to: targetUser.phone,
+          text: `অভিনন্দন ${targetUser.display_name}! পয়স্তি ম্যাগাজিনে আপনার লেখক অ্যাকাউন্ট অনুমোদিত হয়েছে।`,
+          idempotencyKey: `approve-user-${id}`
+        }).catch(() => {});
+      }
     }
   } catch (err) {
     console.error('Error approving user:', err);
@@ -1176,5 +1184,111 @@ exports.postSettings = async (req, res) => {
   } catch (err) {
     console.error('Error in postSettings:', err);
     res.redirect('/admin/settings?tab=notice');
+  }
+};
+
+// ==========================================
+// 8. API SETTINGS (GioSMS)
+// ==========================================
+const SMS_EVENT_DEFINITIONS = [
+  { key: 'giosms_event_new_post_admin', label: 'নতুন লেখা জমা পড়লে অ্যাডমিনকে অ্যালার্ট SMS', defaultVal: '1' },
+  { key: 'giosms_event_post_published', label: 'লেখা প্রকাশিত (Publish) হলে লেখককে SMS', defaultVal: '1' },
+  { key: 'giosms_event_user_registered_admin', label: 'নতুন লেখক রেজিস্ট্রেশন করলে অ্যাডমিনকে অ্যালার্ট SMS', defaultVal: '1' },
+  { key: 'giosms_event_user_approved', label: 'লেখক অ্যাকাউন্ট অনুমোদিত (Approve) হলে স্বাগতম SMS', defaultVal: '1' },
+  { key: 'giosms_event_new_comment_admin', label: 'নতুন মন্তব্য (Comment) এলে অ্যাডমিনকে অ্যালার্ট SMS', defaultVal: '0' },
+  { key: 'giosms_event_otp_login', label: 'মোবাইল OTP দিয়ে লগইন / নিবন্ধন SMS', defaultVal: '1' },
+  { key: 'giosms_event_otp_reset', label: 'মোবাইল OTP দিয়ে পাসওয়ার্ড রিসেট SMS', defaultVal: '1' },
+  { key: 'giosms_event_welcome_register', label: 'নতুন রেজিস্ট্রেশনে স্বাগতম SMS', defaultVal: '0' }
+];
+
+exports.getApiSettings = async (req, res) => {
+  try {
+    const { getSiteSettings } = require('../helpers/settingsHelper');
+    const settings = await getSiteSettings(true);
+
+    const apiConfig = {
+      giosms_enabled: settings.giosms_enabled !== undefined ? settings.giosms_enabled : '1',
+      giosms_sender_id: settings.giosms_sender_id || DEFAULT_SENDER_ID,
+      giosms_api_key: settings.giosms_api_key || DEFAULT_API_KEY,
+      giosms_admin_phone: settings.giosms_admin_phone || '01744682651'
+    };
+
+    SMS_EVENT_DEFINITIONS.forEach(ev => {
+      apiConfig[ev.key] = settings[ev.key] !== undefined ? settings[ev.key] : ev.defaultVal;
+    });
+
+    let testResult = null;
+    if (req.query.test === 'ok') {
+      testResult = { success: true, message: 'টেস্ট SMS সফলভাবে GioSMS কিউতে পাঠানো হয়েছে!' };
+    } else if (req.query.test === 'fail') {
+      testResult = { success: false, message: `টেস্ট SMS পাঠানো যায়নি: ${req.query.err || 'API ত্রুটি'}` };
+    }
+
+    const seo = generateSeoMeta({ title: 'API সেটিংস (GioSMS)' });
+
+    res.render('admin/api_settings', {
+      user: req.user,
+      apiConfig,
+      smsEvents: SMS_EVENT_DEFINITIONS,
+      saved: req.query.saved === '1',
+      testResult,
+      activeMenu: 'api_settings',
+      seo,
+      toBengaliNumber
+    });
+  } catch (err) {
+    console.error('Error in getApiSettings:', err);
+    res.redirect('/admin');
+  }
+};
+
+exports.postApiSettings = async (req, res) => {
+  try {
+    const { giosms_enabled, giosms_sender_id, giosms_api_key, giosms_admin_phone } = req.body;
+
+    const updates = [
+      { key: 'giosms_enabled', value: giosms_enabled === '0' ? '0' : '1' },
+      { key: 'giosms_sender_id', value: (giosms_sender_id || DEFAULT_SENDER_ID).trim() },
+      { key: 'giosms_api_key', value: (giosms_api_key || DEFAULT_API_KEY).trim() },
+      { key: 'giosms_admin_phone', value: (giosms_admin_phone || '').trim() }
+    ];
+
+    SMS_EVENT_DEFINITIONS.forEach(ev => {
+      const checked = req.body[ev.key] === '1' || req.body[ev.key] === 'on';
+      updates.push({ key: ev.key, value: checked ? '1' : '0' });
+    });
+
+    for (const item of updates) {
+      await db.prepare('REPLACE INTO settings (`key`, `value`) VALUES (?, ?)').run(item.key, item.value);
+    }
+
+    const { refreshSiteSettings } = require('../helpers/settingsHelper');
+    if (typeof refreshSiteSettings === 'function') {
+      refreshSiteSettings();
+    }
+
+    res.redirect('/admin/api-settings?saved=1');
+  } catch (err) {
+    console.error('Error in postApiSettings:', err);
+    res.redirect('/admin/api-settings');
+  }
+};
+
+exports.postTestSms = async (req, res) => {
+  try {
+    const testPhone = (req.body.test_phone || '').trim();
+    const result = await sendGioSms({
+      to: testPhone,
+      text: 'পয়স্তি ম্যাগাজিন: GioSMS API সংযোগ সফলভাবে কাজ করছে।',
+      category: 'transactional',
+      force: true
+    });
+
+    if (result.success) {
+      return res.redirect('/admin/api-settings?test=ok');
+    }
+    return res.redirect(`/admin/api-settings?test=fail&err=${encodeURIComponent(result.error || 'Unknown error')}`);
+  } catch (err) {
+    return res.redirect(`/admin/api-settings?test=fail&err=${encodeURIComponent(err.message)}`);
   }
 };

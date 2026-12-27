@@ -73,11 +73,15 @@ router.post('/users/:id/delete', adminController.deleteUser);
 router.get('/users/:id/login-as', adminController.loginAsUser);
 router.post('/users/:id/login-as', adminController.loginAsUser);
 
-// 7. Settings
+// 7. Settings & API Settings
 router.get('/settings', adminController.getSettings);
 router.post('/settings', upload.fields([
   { name: 'og_image_file', maxCount: 1 },
   { name: 'sidebar_ad_image_file', maxCount: 1 }
 ]), adminController.postSettings);
+
+router.get('/api-settings', adminController.getApiSettings);
+router.post('/api-settings', adminController.postApiSettings);
+router.post('/api-settings/test-sms', adminController.postTestSms);
 
 module.exports = router;

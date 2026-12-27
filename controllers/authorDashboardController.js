@@ -285,6 +285,13 @@ exports.postNewPost = async (req, res) => {
       }
     }
 
+    // Send Admin Alert SMS (non-blocking)
+    const { sendEventSms } = require('../services/smsService');
+    sendEventSms('giosms_event_new_post_admin', {
+      text: `পয়স্তি: নতুন লেখা জমা পড়েছে — "${title}" (লেখক: ${req.user.display_name || req.user.username})।`,
+      idempotencyKey: `new-post-${postId}`
+    }).catch(() => {});
+
     res.render('author/new_post', {
       user: req.user,
       categories,

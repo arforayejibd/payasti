@@ -567,6 +567,13 @@ exports.postComment = async (req, res) => {
       VALUES (?, ?, ?, ?, 'approved')
     `).run(post.id, author_name.trim(), author_email.trim(), content.trim());
 
+    // Send Admin Alert SMS for new comment (non-blocking)
+    const { sendEventSms } = require('../services/smsService');
+    sendEventSms('giosms_event_new_comment_admin', {
+      text: `পয়স্তি: "${slug}" লেখায় নতুন মন্তব্য করেছেন ${author_name.trim()}।`,
+      idempotencyKey: `comment-${post.id}-${Date.now()}`
+    }).catch(() => {});
+
     res.redirect(`/post/${slug}#comments`);
   } catch (err) {
     console.error('Error in postComment:', err);

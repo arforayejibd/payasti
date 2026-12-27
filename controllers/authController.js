@@ -204,6 +204,13 @@ exports.postRegister = async (req, res) => {
       VALUES (?, ?, ?, ?, ?, 'author', ?, 'pending_approval', 1, 0, NOW())
     `).run(username.trim(), email.trim(), hashedPassword, display_name.trim(), nicename, (bio || '').trim());
 
+    // Send Admin Alert SMS for new author registration (non-blocking)
+    const { sendEventSms } = require('../services/smsService');
+    sendEventSms('giosms_event_user_registered_admin', {
+      text: `পয়স্তি: নতুন লেখক নিবন্ধন করেছেন — ${display_name.trim()} (@${username.trim()})। অনুমোদনের জন্য এডমিন প্যানেল দেখুন।`,
+      idempotencyKey: `new-user-${username.trim()}-${Date.now()}`
+    }).catch(() => {});
+
     // 3. Render informative notice card for admin approval
     res.render('verify_notice', {
       type: 'registered_pending_approval',
