@@ -58,11 +58,9 @@ router.get('/comments', adminController.getComments);
 router.post('/comments/:id/approve', adminController.approveComment);
 router.post('/comments/:id/delete', adminController.deleteComment);
 
-// 5. Books
+// 5. Books (API Powered)
 router.get('/books', adminController.getManageBooks);
 router.post('/books/refresh', adminController.refreshBooksFromApi);
-router.post('/books/add', upload.single('cover_image'), adminController.postAddBook);
-router.post('/books/:id/delete', adminController.deleteBook);
 
 // 6. Users
 router.get('/users', adminController.getUsers);

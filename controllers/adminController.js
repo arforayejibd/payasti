@@ -828,39 +828,6 @@ exports.refreshBooksFromApi = async (req, res) => {
   res.redirect('/admin/books?refreshed=1');
 };
 
-exports.postAddBook = async (req, res) => {
-  try {
-    const { title, author_name, regular_price, discounted_price, order_url, description } = req.body;
-
-    let coverImage = req.body.cover_image || '';
-    if (req.file) {
-      coverImage = `/uploads/${req.file.filename}`;
-    }
-
-    const slug = (title || `book-${Date.now()}`).toLowerCase().replace(/\s+/g, '-');
-
-    await db.prepare(`
-      INSERT INTO books (title, slug, author_name, cover_image, regular_price, discounted_price, order_url, description)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(title, slug, author_name, coverImage, regular_price, discounted_price, order_url, description);
-
-    res.redirect('/admin/books');
-  } catch (err) {
-    console.error('Error in postAddBook:', err);
-    res.redirect('/admin/books');
-  }
-};
-
-exports.deleteBook = async (req, res) => {
-  const { id } = req.params;
-  try {
-    await db.prepare('DELETE FROM books WHERE id = ?').run(id);
-  } catch (err) {
-    console.error('Error deleting book:', err);
-  }
-  res.redirect('/admin/books');
-};
-
 // ==========================================
 // 6. CATEGORIES & TAGS (Under Posts Submenu)
 // ==========================================
