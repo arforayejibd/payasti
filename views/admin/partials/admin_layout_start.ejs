@@ -188,31 +188,17 @@
         </a>
       </li>
 
-      <!-- ৫. বই সম্ভার (সাবমেনু: সকল বই, নতুন বই) -->
-      <% 
-        const isBooksGroup = typeof activeMenu !== 'undefined' && activeMenu === 'manage_books';
-      %>
-      <li class="admin-nav-item has-submenu <%= isBooksGroup ? 'open' : '' %>">
-        <a href="javascript:void(0)" class="menu-toggle" role="button" aria-expanded="<%= isBooksGroup ? 'true' : 'false' %>">
+      <!-- ৫. বই সম্ভার -->
+      <li class="admin-nav-item <%= typeof activeMenu !== 'undefined' && activeMenu === 'manage_books' ? 'active' : '' %>">
+        <a href="/admin/books">
           <div class="admin-nav-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
               <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
               <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
             </svg>
-            <span>বই</span>
+            <span>বই সম্ভার</span>
           </div>
-          <svg class="submenu-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
         </a>
-        <ul class="admin-submenu">
-          <li class="admin-submenu-item <%= typeof activeMenu !== 'undefined' && activeMenu === 'manage_books' ? 'active' : '' %>">
-            <a href="/admin/books">সকল বই</a>
-          </li>
-          <li class="admin-submenu-item">
-            <a href="/admin/books#add-book">নতুন বই যোগ করুন</a>
-          </li>
-        </ul>
       </li>
 
       <!-- ৬. ইউজার ও লেখক (সাবমেনু: সকল ইউজার, নতুন লেখক, প্রোফাইল) -->

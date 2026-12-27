@@ -800,19 +800,11 @@ exports.loginAsUser = async (req, res) => {
 exports.getManageBooks = async (req, res) => {
   try {
     const apiResult = await bookApiService.getBooks({ limit: 50 });
-    const apiInfo = bookApiService.getApiConfigInfo();
-    const manualBooks = await db.prepare('SELECT * FROM books ORDER BY id DESC').all();
-    const seo = generateSeoMeta({ title: 'বই সম্ভার ব্যবস্থাপনা' });
+    const seo = generateSeoMeta({ title: 'বই সম্ভার' });
 
     res.render('admin/manage_books', {
       user: req.user,
       books: apiResult.books,
-      apiMeta: apiResult.meta,
-      apiSource: apiResult.source,
-      apiError: apiResult.error,
-      apiInfo,
-      manualBooks,
-      refreshed: req.query.refreshed === '1',
       error: null,
       success: req.query.refreshed === '1' ? 'পয়স্তি প্রকাশন API থেকে সর্বশেষ বইয়ের তালিকা রিফ্রেশ করা হয়েছে।' : null,
       activeMenu: 'manage_books',
