@@ -20,6 +20,12 @@
 %>
 
 <style>
+  .lw-columns-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
   .lw-section-block {
     border: 1px solid var(--admin-border, #e2e8f0);
     border-radius: 12px;
@@ -63,13 +69,16 @@
   }
   .lw-item-row {
     display: grid;
-    grid-template-columns: 1.4fr 1.1fr 0.9fr auto;
-    gap: 10px;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
     align-items: center;
     background: var(--admin-card-bg, #ffffff);
     border: 1px solid var(--admin-border, #e2e8f0);
     border-radius: 9px;
     padding: 10px 12px;
+  }
+  .lw-item-row .lw-title-input {
+    grid-column: 1 / -1;
   }
   .lw-item-row input {
     width: 100%;
@@ -105,7 +114,12 @@
     border: 1px dashed var(--admin-border, #cbd5e1);
     border-radius: 8px;
   }
-  @media (max-width: 768px) {
+  @media (max-width: 991px) {
+    .lw-columns-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 640px) {
     .lw-item-row {
       grid-template-columns: 1fr;
     }
@@ -116,7 +130,7 @@
   }
 </style>
 
-<div style="display: flex; flex-direction: column; gap: 18px;">
+<div class="lw-columns-grid">
   <!-- Published Books Builder -->
   <div class="lw-section-block">
     <div class="lw-section-head">
