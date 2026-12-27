@@ -188,9 +188,12 @@ exports.getNewPostPage = async (req, res) => {
       title: 'নতুন লেখা জমা দিন - লেখক প্যানেল'
     });
 
+    const missingPhone = !req.user.phone || !String(req.user.phone).trim();
+
     res.render('author/new_post', {
       user: req.user,
       categories,
+      missingPhone,
       error: null,
       success: null,
       activeMenu: 'new_post',
@@ -212,11 +215,28 @@ exports.postNewPost = async (req, res) => {
   try {
     const { title, category_id, subcategory, content, excerpt, tags } = req.body;
     const categories = await db.prepare('SELECT * FROM categories ORDER BY name ASC').all();
+    const missingPhone = !req.user.phone || !String(req.user.phone).trim();
+
+    if (missingPhone) {
+      return res.render('author/new_post', {
+        user: req.user,
+        categories,
+        missingPhone: true,
+        error: 'লেখা জমা বা প্রকাশ করার জন্য আপনার প্রোফাইলে মোবাইল নম্বর যুক্ত থাকা বাধ্যতামূলক। অনুগ্রহ করে প্রোফাইল থেকে মোবাইল নম্বর যুক্ত করুন।',
+        success: null,
+        activeMenu: 'new_post',
+        seo: generateSeoMeta({ title: 'নতুন লেখা জমা দিন' }),
+        navMenu: NAV_MENU,
+        editorialBoard: EDITORIAL_BOARD,
+        contact: CONTACT
+      });
+    }
 
     if (!title || !category_id || !content) {
       return res.render('author/new_post', {
         user: req.user,
         categories,
+        missingPhone: false,
         error: 'অনুগ্রহ করে লেখার শিরোনাম, বিভাগ এবং মূল লেখাটি পূরণ করুন।',
         success: null,
         activeMenu: 'new_post',

@@ -10,6 +10,17 @@
 <link rel="stylesheet" href="/vendor/quill/quill.snow.css">
 <link rel="stylesheet" href="/css/payasti-spellchecker.css?v=7.2">
 
+<% if (typeof missingPhone !== 'undefined' && missingPhone) { %>
+  <div style="background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 16px 20px; border-radius: 12px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; font-size: 16px;">
+    <div>
+      ⚠️ <strong>মোবাইল নম্বর আবশ্যক:</strong> লেখা জমা বা প্রকাশ করার জন্য আপনার প্রোফাইলে মোবাইল নম্বর যুক্ত থাকা বাধ্যতামূলক।
+    </div>
+    <a href="/author/profile" class="btn-new-action" style="padding: 8px 16px; font-size: 14px; text-decoration: none;">
+      📱 প্রোফাইলে মোবাইল নম্বর যুক্ত করুন
+    </a>
+  </div>
+<% } %>
+
 <% if (typeof error !== 'undefined' && error) { %>
   <div class="admin-alert admin-alert-danger">
     ⚠️ <%= error %>
@@ -133,7 +144,8 @@
             ℹ️ আপনার জমা দেওয়া লেখাটি পর্যালোচনার জন্য সম্পাদকের টেবিলে জমা হবে এবং অনুমোদনের পর প্রকাশিত হবে।
           </div>
 
-          <button type="submit" class="btn-new-action btn-submit-post">
+          <% const isBlockedByPhone = (typeof missingPhone !== 'undefined' && missingPhone); %>
+          <button type="submit" class="btn-new-action btn-submit-post" <%= isBlockedByPhone ? 'disabled' : '' %> style="<%= isBlockedByPhone ? 'opacity: 0.55; cursor: not-allowed;' : '' %>">
             🚀 লেখা জমা দিন
           </button>
           <a href="/author/my-posts" class="btn-view-site btn-cancel-post">
