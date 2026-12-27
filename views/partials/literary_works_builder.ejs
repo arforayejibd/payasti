@@ -1,0 +1,248 @@
+<%
+  function safeParseLiteraryItems(raw) {
+    if (!raw || !String(raw).trim()) return [];
+    const str = String(raw).trim();
+    if (str.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(str);
+        if (Array.isArray(parsed)) return parsed;
+      } catch (e) {}
+    }
+    return str.split('\n').map(l => l.trim()).filter(Boolean).map(line => ({
+      title: line,
+      publisher: '',
+      publish_date: ''
+    }));
+  }
+
+  const initialBooks = safeParseLiteraryItems(typeof publishedBooksRaw !== 'undefined' ? publishedBooksRaw : '');
+  const initialMags = safeParseLiteraryItems(typeof editedLittlemagsRaw !== 'undefined' ? editedLittlemagsRaw : '');
+%>
+
+<style>
+  .lw-section-block {
+    border: 1px solid var(--admin-border, #e2e8f0);
+    border-radius: 12px;
+    padding: 16px 18px;
+    background: var(--admin-bg, #f8fafc);
+  }
+  .lw-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .lw-section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--admin-text-main, #0f172a);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .lw-add-btn {
+    background: #16a34a;
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: 6px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .lw-add-btn:hover {
+    background: #15803d;
+  }
+  .lw-rows-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .lw-item-row {
+    display: grid;
+    grid-template-columns: 1.4fr 1.1fr 0.9fr auto;
+    gap: 10px;
+    align-items: center;
+    background: var(--admin-card-bg, #ffffff);
+    border: 1px solid var(--admin-border, #e2e8f0);
+    border-radius: 9px;
+    padding: 10px 12px;
+  }
+  .lw-item-row input {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 14px;
+    border: 1px solid var(--admin-border, #cbd5e1);
+    border-radius: 6px;
+    background: var(--admin-input-bg, #ffffff);
+    color: var(--admin-text-main, #0f172a);
+  }
+  .lw-remove-btn {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .lw-remove-btn:hover {
+    background: #fee2e2;
+  }
+  .lw-empty-hint {
+    font-size: 13.5px;
+    color: var(--admin-text-sub, #64748b);
+    text-align: center;
+    padding: 12px;
+    border: 1px dashed var(--admin-border, #cbd5e1);
+    border-radius: 8px;
+  }
+  @media (max-width: 768px) {
+    .lw-item-row {
+      grid-template-columns: 1fr;
+    }
+    .lw-remove-btn {
+      width: 100%;
+      height: 32px;
+    }
+  }
+</style>
+
+<div style="display: flex; flex-direction: column; gap: 18px;">
+  <!-- Published Books Builder -->
+  <div class="lw-section-block">
+    <div class="lw-section-head">
+      <div class="lw-section-title">📚 প্রকাশিত বইসমূহ</div>
+      <button type="button" class="lw-add-btn" onclick="addLiteraryRow('books')">+ বই যোগ করুন</button>
+    </div>
+    <div class="lw-rows-list" id="lwBooksContainer"></div>
+    <input type="hidden" name="published_books" id="publishedBooksJsonInput">
+  </div>
+
+  <!-- Edited Littlemags Builder -->
+  <div class="lw-section-block">
+    <div class="lw-section-head">
+      <div class="lw-section-title">📰 সম্পাদিত লিটলম্যাগ / পত্রিকা</div>
+      <button type="button" class="lw-add-btn" onclick="addLiteraryRow('mags')">+ লিটলম্যাগ যোগ করুন</button>
+    </div>
+    <div class="lw-rows-list" id="lwMagsContainer"></div>
+    <input type="hidden" name="edited_littlemags" id="editedLittlemagsJsonInput">
+  </div>
+</div>
+
+<script type="application/json" id="initialBooksDataJson"><%- JSON.stringify(initialBooks) %></script>
+<script type="application/json" id="initialMagsDataJson"><%- JSON.stringify(initialMags) %></script>
+
+<script>
+  (function() {
+    function escAttr(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function syncLiteraryJson(type) {
+      const containerId = type === 'books' ? 'lwBooksContainer' : 'lwMagsContainer';
+      const hiddenId = type === 'books' ? 'publishedBooksJsonInput' : 'editedLittlemagsJsonInput';
+      const container = document.getElementById(containerId);
+      const hidden = document.getElementById(hiddenId);
+      if (!container || !hidden) return;
+
+      const rows = container.querySelectorAll('.lw-item-row');
+      const items = [];
+      rows.forEach(row => {
+        const title = (row.querySelector('.lw-title-input')?.value || '').trim();
+        const publisher = (row.querySelector('.lw-publisher-input')?.value || '').trim();
+        const publish_date = (row.querySelector('.lw-date-input')?.value || '').trim();
+        if (title || publisher || publish_date) {
+          items.push({ title, publisher, publish_date });
+        }
+      });
+
+      hidden.value = items.length > 0 ? JSON.stringify(items) : '';
+
+      // Show empty hint if no rows
+      const hint = container.querySelector('.lw-empty-hint');
+      if (rows.length === 0 && !hint) {
+        const div = document.createElement('div');
+        div.className = 'lw-empty-hint';
+        div.textContent = type === 'books'
+          ? 'এখনো কোনো প্রকাশিত বই যোগ করা হয়নি। "+ বই যোগ করুন" বাটনে ক্লিক করুন।'
+          : 'এখনো কোনো সম্পাদিত লিটলম্যাগ যোগ করা হয়নি। "+ লিটলম্যাগ যোগ করুন" বাটনে ক্লিক করুন।';
+        container.appendChild(div);
+      }
+    }
+
+    window.addLiteraryRow = function(type, data) {
+      const containerId = type === 'books' ? 'lwBooksContainer' : 'lwMagsContainer';
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      const hint = container.querySelector('.lw-empty-hint');
+      if (hint) hint.remove();
+
+      const item = data || { title: '', publisher: '', publish_date: '' };
+      const titlePh = type === 'books' ? 'বইয়ের নাম *' : 'লিটলম্যাগের নাম *';
+      const pubPh = type === 'books' ? 'প্রকাশনি (যেমন: পয়স্তি প্রকাশন)' : 'প্রকাশনি / প্রতিষ্ঠান';
+      const datePh = 'প্রকাশের তারিখ (যেমন: ফেব্রুয়ারি ২০২৬)';
+
+      const row = document.createElement('div');
+      row.className = 'lw-item-row';
+      row.innerHTML = `
+        <input type="text" class="lw-title-input" placeholder="${titlePh}" value="${escAttr(item.title)}">
+        <input type="text" class="lw-publisher-input" placeholder="${pubPh}" value="${escAttr(item.publisher)}">
+        <input type="text" class="lw-date-input" placeholder="${datePh}" value="${escAttr(item.publish_date)}">
+        <button type="button" class="lw-remove-btn" title="মুছে ফেলুন">🗑️</button>
+      `;
+
+      row.querySelectorAll('input').forEach(inp => {
+        inp.addEventListener('input', () => syncLiteraryJson(type));
+      });
+      row.querySelector('.lw-remove-btn').addEventListener('click', () => {
+        row.remove();
+        syncLiteraryJson(type);
+      });
+
+      container.appendChild(row);
+      syncLiteraryJson(type);
+    };
+
+    document.addEventListener('DOMContentLoaded', function() {
+      let books = [];
+      let mags = [];
+      try { books = JSON.parse(document.getElementById('initialBooksDataJson').textContent || '[]'); } catch (e) {}
+      try { mags = JSON.parse(document.getElementById('initialMagsDataJson').textContent || '[]'); } catch (e) {}
+
+      if (books.length > 0) {
+        books.forEach(b => addLiteraryRow('books', b));
+      } else {
+        syncLiteraryJson('books');
+      }
+
+      if (mags.length > 0) {
+        mags.forEach(m => addLiteraryRow('mags', m));
+      } else {
+        syncLiteraryJson('mags');
+      }
+
+      // Ensure final sync before form submit
+      const form = document.getElementById('publishedBooksJsonInput')?.closest('form');
+      if (form) {
+        form.addEventListener('submit', function() {
+          syncLiteraryJson('books');
+          syncLiteraryJson('mags');
+        });
+      }
+    });
+  })();
+</script>

@@ -84,16 +84,8 @@
         <textarea name="bio" class="admin-form-textarea" rows="4"><%= targetUser.bio %></textarea>
       </div>
 
-      <div class="admin-form-grid">
-        <div class="admin-form-group">
-          <label class="admin-form-label">📚 প্রকাশিত বইসমূহ</label>
-          <textarea name="published_books" class="admin-form-textarea" rows="3" placeholder="প্রকাশিত বইয়ের তালিকা..."><%= targetUser.published_books || '' %></textarea>
-        </div>
-
-        <div class="admin-form-group">
-          <label class="admin-form-label">📰 সম্পাদিত লিটলম্যাগ</label>
-          <textarea name="edited_littlemags" class="admin-form-textarea" rows="3" placeholder="সম্পাদিত লিটলম্যাগের তালিকা..."><%= targetUser.edited_littlemags || '' %></textarea>
-        </div>
+      <div class="admin-form-group">
+        <%- include('../partials/literary_works_builder', { publishedBooksRaw: targetUser.published_books || '', editedLittlemagsRaw: targetUser.edited_littlemags || '' }) %>
       </div>
 
       <!-- Actions -->

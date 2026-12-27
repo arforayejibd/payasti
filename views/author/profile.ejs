@@ -167,17 +167,7 @@
           <textarea name="bio" class="admin-form-textarea" rows="4" placeholder="আপনার সাহিত্য জীবনের সংক্ষিপ্ত পরিচিতি, জন্মস্থান, পছন্দের বিষয় বা লেখালেখির ধারা সম্পর্কে লিখুন..."><%= user.bio || '' %></textarea>
         </div>
 
-        <div class="author-literary-grid">
-          <div class="admin-form-group" style="margin-bottom: 0;">
-            <label class="admin-form-label">📚 প্রকাশিত বইসমূহ</label>
-            <textarea name="published_books" class="admin-form-textarea" rows="4" placeholder="প্রতি লাইনে একটি করে প্রকাশিত বইয়ের নাম ও সাল লিখুন। যেমন:&#10;১. দাহকাল (কবিতা, ২০২৬)&#10;২. ..."><%= user.published_books || '' %></textarea>
-          </div>
-
-          <div class="admin-form-group" style="margin-bottom: 0;">
-            <label class="admin-form-label">📰 সম্পাদিত লিটলম্যাগ / পত্রিকা</label>
-            <textarea name="edited_littlemags" class="admin-form-textarea" rows="4" placeholder="আপনি যে লিটলম্যাগ বা সাহিত্য পত্রিকা সম্পাদনা করেছেন তার নাম লিখুন। যেমন:&#10;১. পয়স্তি সাহিত্য স্মারক&#10;২. ..."><%= user.edited_littlemags || '' %></textarea>
-          </div>
-        </div>
+        <%- include('../partials/literary_works_builder', { publishedBooksRaw: user.published_books || '', editedLittlemagsRaw: user.edited_littlemags || '' }) %>
       </div>
     </div>
 

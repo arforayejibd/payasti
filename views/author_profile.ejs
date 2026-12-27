@@ -29,18 +29,59 @@
           <% } %>
         </div>
 
-        <% if ((author.published_books && author.published_books.trim()) || (author.edited_littlemags && author.edited_littlemags.trim())) { %>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 16px;">
-            <% if (author.published_books && author.published_books.trim()) { %>
-              <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 16px;">
-                <div style="font-size: 15px; font-weight: 700; color: var(--brand-primary); margin-bottom: 6px;">📚 প্রকাশিত বইসমূহ</div>
-                <div style="font-size: 16px; color: var(--text-main); line-height: 1.6; white-space: pre-line;"><%= author.published_books %></div>
+        <%
+          function parseProfileWorks(raw) {
+            if (!raw || !String(raw).trim()) return [];
+            const str = String(raw).trim();
+            if (str.startsWith('[')) {
+              try {
+                const parsed = JSON.parse(str);
+                if (Array.isArray(parsed)) return parsed.filter(i => i && (i.title || i.publisher || i.publish_date));
+              } catch (e) {}
+            }
+            return str.split('\n').map(l => l.trim()).filter(Boolean).map(t => ({ title: t, publisher: '', publish_date: '' }));
+          }
+          const authorBooks = parseProfileWorks(author.published_books);
+          const authorMags = parseProfileWorks(author.edited_littlemags);
+        %>
+        <% if (authorBooks.length > 0 || authorMags.length > 0) { %>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 18px;">
+            <% if (authorBooks.length > 0) { %>
+              <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 10px; padding: 14px 18px;">
+                <div style="font-size: 16px; font-weight: 700; color: var(--brand-primary); margin-bottom: 10px;">📚 প্রকাশিত বইসমূহ</div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                  <% authorBooks.forEach(b => { %>
+                    <div style="padding-bottom: 8px; border-bottom: 1px dashed var(--border-color);">
+                      <div style="font-size: 17px; font-weight: 700; color: var(--text-heading);"><%= b.title %></div>
+                      <% if (b.publisher || b.publish_date) { %>
+                        <div style="font-size: 14.5px; color: var(--text-muted); margin-top: 2px;">
+                          <%= b.publisher ? `প্রকাশনি: ${b.publisher}` : '' %>
+                          <%= (b.publisher && b.publish_date) ? ' • ' : '' %>
+                          <%= b.publish_date ? `প্রকাশকাল: ${b.publish_date}` : '' %>
+                        </div>
+                      <% } %>
+                    </div>
+                  <% }) %>
+                </div>
               </div>
             <% } %>
-            <% if (author.edited_littlemags && author.edited_littlemags.trim()) { %>
-              <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 16px;">
-                <div style="font-size: 15px; font-weight: 700; color: var(--brand-primary); margin-bottom: 6px;">📰 সম্পাদিত লিটলম্যাগ</div>
-                <div style="font-size: 16px; color: var(--text-main); line-height: 1.6; white-space: pre-line;"><%= author.edited_littlemags %></div>
+            <% if (authorMags.length > 0) { %>
+              <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 10px; padding: 14px 18px;">
+                <div style="font-size: 16px; font-weight: 700; color: var(--brand-primary); margin-bottom: 10px;">📰 সম্পাদিত লিটলম্যাগ</div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                  <% authorMags.forEach(m => { %>
+                    <div style="padding-bottom: 8px; border-bottom: 1px dashed var(--border-color);">
+                      <div style="font-size: 17px; font-weight: 700; color: var(--text-heading);"><%= m.title %></div>
+                      <% if (m.publisher || m.publish_date) { %>
+                        <div style="font-size: 14.5px; color: var(--text-muted); margin-top: 2px;">
+                          <%= m.publisher ? `প্রকাশনি: ${m.publisher}` : '' %>
+                          <%= (m.publisher && m.publish_date) ? ' • ' : '' %>
+                          <%= m.publish_date ? `প্রকাশকাল: ${m.publish_date}` : '' %>
+                        </div>
+                      <% } %>
+                    </div>
+                  <% }) %>
+                </div>
               </div>
             <% } %>
           </div>
