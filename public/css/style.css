@@ -622,8 +622,14 @@ button, input, textarea, select {
 }
 
 .carousel-book-card-item {
-  flex: 0 0 calc((100% - (20px * 4)) / 5);
-  min-width: 180px;
+  flex: 0 0 calc((100% - (20px * 5)) / 6);
+  min-width: 0;
+}
+
+.books-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px;
 }
 
 .carousel-float-arrow {
@@ -2833,6 +2839,9 @@ html.theme-dark .book-price-final {
   .carousel-book-card-item {
     flex: 0 0 calc((100% - (20px * 3)) / 4);
   }
+  .books-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 991px) {
@@ -2962,6 +2971,9 @@ html.theme-dark .book-price-final {
   .carousel-book-card-item {
     flex: 0 0 calc((100% - (20px * 2)) / 3);
   }
+  .books-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   
   .footer-grid {
     grid-template-columns: 1fr;
@@ -2980,6 +2992,10 @@ html.theme-dark .book-price-final {
   
   .carousel-book-card-item {
     flex: 0 0 75%;
+  }
+  .books-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
   }
   
   .carousel-float-arrow {
