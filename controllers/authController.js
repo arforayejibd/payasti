@@ -147,7 +147,7 @@ exports.getRegisterPage = (req, res) => {
 // Register POST
 exports.postRegister = async (req, res) => {
   try {
-    const { display_name, username, email, password, bio, extra_website_url } = req.body;
+    const { display_name, username, email, phone, password, bio, extra_website_url } = req.body;
 
     // 1. HONEYPOT TRAP CHECK: If the invisible field is filled, it's definitely an automated bot!
     if (extra_website_url && extra_website_url.trim().length > 0) {
@@ -199,10 +199,11 @@ exports.postRegister = async (req, res) => {
     const nicename = username.trim().toLowerCase().replace(/\s+/g, '-');
 
     // 2. Create user with status 'pending_approval' (Email verification bypassed, admin approval retained)
+    const cleanPhone = (phone || '').trim();
     await db.prepare(`
-      INSERT INTO users (username, email, password, display_name, nicename, role, bio, status, email_verified, is_approved, registered_at)
-      VALUES (?, ?, ?, ?, ?, 'author', ?, 'pending_approval', 1, 0, NOW())
-    `).run(username.trim(), email.trim(), hashedPassword, display_name.trim(), nicename, (bio || '').trim());
+      INSERT INTO users (username, email, phone, password, display_name, nicename, role, bio, status, email_verified, is_approved, registered_at)
+      VALUES (?, ?, ?, ?, ?, ?, 'author', ?, 'pending_approval', 1, 0, NOW())
+    `).run(username.trim(), email.trim(), cleanPhone, hashedPassword, display_name.trim(), nicename, (bio || '').trim());
 
     // Send Admin Alert SMS for new author registration (non-blocking)
     const { sendEventSms } = require('../services/smsService');
@@ -210,6 +211,13 @@ exports.postRegister = async (req, res) => {
       text: `পয়স্তি: নতুন লেখক নিবন্ধন করেছেন — ${display_name.trim()} (@${username.trim()})। অনুমোদনের জন্য এডমিন প্যানেল দেখুন।`,
       idempotencyKey: `new-user-${username.trim()}-${Date.now()}`
     }).catch(() => {});
+    if (cleanPhone) {
+      sendEventSms('giosms_event_welcome_register', {
+        to: cleanPhone,
+        text: `প্রিয় ${display_name.trim()}, পয়স্তি ম্যাগাজিনে নিবন্ধনের জন্য ধন্যবাদ! এডমিন অনুমোদনের পর আপনি লেখা জমা দিতে পারবেন।`,
+        idempotencyKey: `welcome-${username.trim()}-${Date.now()}`
+      }).catch(() => {});
+    }
 
     // 3. Render informative notice card for admin approval
     res.render('verify_notice', {

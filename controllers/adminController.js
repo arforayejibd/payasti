@@ -416,6 +416,19 @@ exports.postEditPost = async (req, res) => {
       console.error('Error updating post_authors:', paErr);
     }
 
+    if (existingPost.status !== 'publish' && postStatus === 'publish') {
+      try {
+        const postAuthor = await db.prepare('SELECT display_name, phone FROM users WHERE id = ?').get(postAuthorId);
+        if (postAuthor && postAuthor.phone) {
+          sendEventSms('giosms_event_post_published', {
+            to: postAuthor.phone,
+            text: `অভিনন্দন ${postAuthor.display_name}! আপনার লেখা "${postTitle}" পয়স্তি ম্যাগাজিনে প্রকাশিত হয়েছে।`,
+            idempotencyKey: `post-pub-${id}`
+          }).catch(() => {});
+        }
+      } catch (smsErr) {}
+    }
+
     res.redirect('/admin/posts');
   } catch (err) {
     console.error('Error in postEditPost:', err);
@@ -472,7 +485,22 @@ exports.getPendingPosts = async (req, res) => {
 exports.approvePost = async (req, res) => {
   const { id } = req.params;
   try {
+    const postInfo = await db.prepare(`
+      SELECT p.id, p.title, p.status, u.display_name AS author_name, u.phone AS author_phone
+      FROM posts p
+      LEFT JOIN users u ON p.author_id = u.id
+      WHERE p.id = ?
+    `).get(id);
+
     await db.prepare("UPDATE posts SET status = 'publish', published_at = NOW(), updated_at = NOW() WHERE id = ?").run(id);
+
+    if (postInfo && postInfo.author_phone) {
+      sendEventSms('giosms_event_post_published', {
+        to: postInfo.author_phone,
+        text: `অভিনন্দন ${postInfo.author_name || 'লেখক'}! আপনার লেখা "${postInfo.title}" পয়স্তি ম্যাগাজিনে প্রকাশিত হয়েছে।`,
+        idempotencyKey: `post-pub-${id}`
+      }).catch(() => {});
+    }
   } catch (err) {
     console.error('Error approving post:', err);
   }
@@ -672,7 +700,7 @@ exports.getEditUser = async (req, res) => {
 exports.postEditUser = async (req, res) => {
   try {
     const { id } = req.params;
-    const { display_name, email, role, bio, new_password } = req.body;
+    const { display_name, email, phone, role, bio, published_books, edited_littlemags, new_password } = req.body;
 
     const targetUser = await db.prepare('SELECT * FROM users WHERE id = ?').get(id);
     if (!targetUser) {
@@ -691,14 +719,17 @@ exports.postEditUser = async (req, res) => {
 
     await db.prepare(`
       UPDATE users
-      SET display_name = ?, email = ?, role = ?, avatar = ?, bio = ?, password = ?
+      SET display_name = ?, email = ?, phone = ?, role = ?, avatar = ?, bio = ?, published_books = ?, edited_littlemags = ?, password = ?
       WHERE id = ?
     `).run(
       display_name.trim(),
       email.trim().toLowerCase(),
+      (phone || '').trim(),
       role || targetUser.role,
       avatar,
       bio ? bio.trim() : '',
+      (published_books || '').trim(),
+      (edited_littlemags || '').trim(),
       password,
       id
     );

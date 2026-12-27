@@ -242,6 +242,15 @@ async function initDatabase() {
         if (!colNames.includes('is_approved')) {
           await connection.query("ALTER TABLE users ADD COLUMN is_approved TINYINT(1) DEFAULT 1");
         }
+        if (!colNames.includes('phone')) {
+          await connection.query("ALTER TABLE users ADD COLUMN phone VARCHAR(30) DEFAULT ''");
+        }
+        if (!colNames.includes('published_books')) {
+          await connection.query("ALTER TABLE users ADD COLUMN published_books TEXT NULL");
+        }
+        if (!colNames.includes('edited_littlemags')) {
+          await connection.query("ALTER TABLE users ADD COLUMN edited_littlemags TEXT NULL");
+        }
       } catch (colErr) {
         console.warn('⚠️ Column check on users table warning:', colErr.message);
       }

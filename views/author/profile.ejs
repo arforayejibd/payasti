@@ -18,62 +18,137 @@
   </div>
 <% } %>
 
-<!-- Profile Edit Card Matching Admin Panel -->
-<div class="admin-card">
-  <div class="admin-card-header">
-    <div class="admin-card-title">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--admin-primary);">
-        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-        <circle cx="12" cy="7" r="4"></circle>
-      </svg>
-      <span>আপনার ব্যক্তিগত তথ্য ও লেখক পরিচিতি</span>
+<!-- Author Profile Hero Header -->
+<div class="admin-card" style="margin-bottom: 24px; background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%); border: 1px solid #bbf7d0; border-radius: 14px;">
+  <div class="admin-card-body" style="padding: 22px 26px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px;">
+    <div style="display: flex; align-items: center; gap: 18px;">
+      <% if (user.avatar) { %>
+        <img src="<%= user.avatar %>" alt="<%= user.display_name %>" style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 3px solid #16a34a; box-shadow: 0 4px 12px rgba(22,163,74,0.18);">
+      <% } else { %>
+        <div style="width: 72px; height: 72px; border-radius: 50%; background: #16a34a; color: #fff; font-size: 28px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(22,163,74,0.18);">
+          <%= user.display_name ? user.display_name.charAt(0) : 'প' %>
+        </div>
+      <% } %>
+      <div>
+        <h2 style="margin: 0 0 4px 0; font-size: 22px; font-weight: 700; color: #0f172a;"><%= user.display_name %></h2>
+        <div style="font-size: 14px; color: #64748b; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span>@<%= user.username %></span>
+          <span>•</span>
+          <span><%= user.email %></span>
+          <% if (user.phone) { %>
+            <span>•</span>
+            <span>📱 <%= user.phone %></span>
+          <% } %>
+        </div>
+      </div>
     </div>
-  </div>
 
-  <div class="admin-card-body" style="padding: 28px;">
-    <form action="/author/profile" method="POST" enctype="multipart/form-data">
-      
-      <!-- Avatar Dropzone Area -->
-      <div class="admin-form-group">
-        <label class="admin-form-label">প্রোফাইল ছবি (Avatar)</label>
-        <div class="payasti-image-dropzone" data-name="avatar" data-initial-url="<%= user.avatar || '' %>" data-prompt="অবতার ছবি ড্র্যাগ করে ছাড়ুন অথবা ক্লিক করুন" data-hint="ক্লিক করে মিডিয়া লাইব্রেরি থেকে ছবি বাছুন"></div>
-      </div>
-
-      <!-- Basic Info Inputs Grid -->
-      <div class="profile-inputs-grid">
-        <div class="admin-form-group">
-          <label class="admin-form-label">পূর্ণ নাম *</label>
-          <input type="text" name="display_name" class="admin-form-input" value="<%= user.display_name %>" required>
-        </div>
-
-        <div class="admin-form-group">
-          <label class="admin-form-label">ইমেইল ঠিকানা *</label>
-          <input type="email" name="email" class="admin-form-input" value="<%= user.email %>" required>
-        </div>
-      </div>
-
-      <!-- Bio / Literary Intro -->
-      <div class="admin-form-group">
-        <label class="admin-form-label">আপনার সংক্ষিপ্ত সাহিত্য পরিচিতি / বায়ো</label>
-        <textarea name="bio" class="admin-form-textarea" rows="4" placeholder="আপনার সাহিত্য জীবনের সংক্ষিপ্ত পরিচিতি, পছন্দের বিষয় বা প্রকাশনা সম্পর্কে লিখুন..."><%= user.bio %></textarea>
-      </div>
-
-      <!-- Password -->
-      <div class="admin-form-group">
-        <label class="admin-form-label">নতুন পাসওয়ার্ড <span style="font-weight: 400; color: var(--admin-text-sub); font-size: 16px;">(পরিবর্তন না করতে চাইলে খালি রাখুন)</span></label>
-        <input type="password" name="password" class="admin-form-input" placeholder="নতুন পাসওয়ার্ড দিন">
-      </div>
-
-      <!-- Submit Action -->
-      <div class="profile-form-actions">
-        <a href="/author/dashboard" class="btn-view-site">ড্যাশবোর্ডে ফিরে যান</a>
-        <button type="submit" class="btn-new-action btn-profile-save">
-          তথ্য সংরক্ষণ করুন
-        </button>
-      </div>
-
-    </form>
+    <a href="/author/<%= encodeURIComponent(user.nicename || user.username) %>" target="_blank" class="btn-view-site" style="padding: 9px 18px; font-size: 14px; border-radius: 8px;">
+      🌐 পাবলিক প্রোফাইল দেখুন &nearr;
+    </a>
   </div>
 </div>
+
+<form action="/author/profile" method="POST" enctype="multipart/form-data">
+  <div style="display: grid; grid-template-columns: 1fr; gap: 22px;">
+    
+    <!-- Section 1: Personal & Contact Info -->
+    <div class="admin-card" style="border-radius: 14px;">
+      <div class="admin-card-header" style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 14px 24px;">
+        <div class="admin-card-title" style="font-size: 17px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--admin-primary);">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>ব্যক্তিগত ও যোগাযোগ তথ্য</span>
+        </div>
+      </div>
+
+      <div class="admin-card-body" style="padding: 24px;">
+        <div class="admin-form-group" style="margin-bottom: 20px;">
+          <label class="admin-form-label">প্রোফাইল ছবি (Avatar)</label>
+          <div class="payasti-image-dropzone" data-name="avatar" data-initial-url="<%= user.avatar || '' %>" data-prompt="অবতার ছবি ড্র্যাগ করে ছাড়ুন অথবা ক্লিক করুন" data-hint="ক্লিক করে মিডিয়া লাইব্রেরি থেকে ছবি বাছুন"></div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px;">
+          <div class="admin-form-group" style="margin-bottom: 0;">
+            <label class="admin-form-label">পূর্ণ নাম *</label>
+            <input type="text" name="display_name" class="admin-form-input" value="<%= user.display_name %>" required>
+          </div>
+
+          <div class="admin-form-group" style="margin-bottom: 0;">
+            <label class="admin-form-label">ইমেইল ঠিকানা *</label>
+            <input type="email" name="email" class="admin-form-input" value="<%= user.email %>" required>
+          </div>
+
+          <div class="admin-form-group" style="margin-bottom: 0;">
+            <label class="admin-form-label">মোবাইল নম্বর (SMS নোটিফিকেশনের জন্য)</label>
+            <input type="tel" name="phone" class="admin-form-input" value="<%= user.phone || '' %>" placeholder="017XXXXXXXX">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Literary Works (Bio, Published Books, Edited Littlemags) -->
+    <div class="admin-card" style="border-radius: 14px;">
+      <div class="admin-card-header" style="background: #f0fdf4; border-bottom: 1px solid #bbf7d0; padding: 14px 24px;">
+        <div class="admin-card-title" style="color: #166534; font-size: 17px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span>সাহিত্যকর্ম ও প্রকাশনা পরিচিতি</span>
+        </div>
+      </div>
+
+      <div class="admin-card-body" style="padding: 24px;">
+        <div class="admin-form-group" style="margin-bottom: 20px;">
+          <label class="admin-form-label">সংক্ষিপ্ত সাহিত্য পরিচিতি / বায়ো</label>
+          <textarea name="bio" class="admin-form-textarea" rows="4" placeholder="আপনার সাহিত্য জীবনের সংক্ষিপ্ত পরিচিতি, জন্মস্থান, পছন্দের বিষয় বা লেখালেখির ধারা সম্পর্কে লিখুন..."><%= user.bio || '' %></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+          <div class="admin-form-group" style="margin-bottom: 0;">
+            <label class="admin-form-label" style="display: flex; align-items: center; gap: 6px;">
+              <span>📚 প্রকাশিত বইসমূহ</span>
+            </label>
+            <textarea name="published_books" class="admin-form-textarea" rows="4" placeholder="প্রতি লাইনে একটি করে প্রকাশিত বইয়ের নাম ও সাল লিখুন। যেমন:&#10;১. দাহকাল (কবিতা, ২০২৬)&#10;২. ..."><%= user.published_books || '' %></textarea>
+          </div>
+
+          <div class="admin-form-group" style="margin-bottom: 0;">
+            <label class="admin-form-label" style="display: flex; align-items: center; gap: 6px;">
+              <span>📰 সম্পাদিত লিটলম্যাগ / পত্রিকা</span>
+            </label>
+            <textarea name="edited_littlemags" class="admin-form-textarea" rows="4" placeholder="আপনি যে লিটলম্যাগ বা সাহিত্য পত্রিকা সম্পাদনা করেছেন তার নাম লিখুন। যেমন:&#10;১. পয়স্তি সাহিত্য স্মারক&#10;২. ..."><%= user.edited_littlemags || '' %></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Security & Save -->
+    <div class="admin-card" style="border-radius: 14px;">
+      <div class="admin-card-header" style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 14px 24px;">
+        <div class="admin-card-title" style="font-size: 17px;">
+          <span>🔒 পাসওয়ার্ড পরিবর্তন ও সংরক্ষণ</span>
+        </div>
+      </div>
+
+      <div class="admin-card-body" style="padding: 24px;">
+        <div class="admin-form-group" style="margin-bottom: 22px;">
+          <label class="admin-form-label">নতুন পাসওয়ার্ড <span style="font-weight: 400; color: var(--admin-text-sub); font-size: 15px;">(পরিবর্তন না করতে চাইলে খালি রাখুন)</span></label>
+          <input type="password" name="password" class="admin-form-input" placeholder="নতুন পাসওয়ার্ড দিন" style="max-width: 420px;">
+        </div>
+
+        <div class="profile-form-actions" style="display: flex; align-items: center; justify-content: space-between; padding-top: 16px; border-top: 1px solid var(--admin-border);">
+          <a href="/author/dashboard" class="btn-view-site" style="padding: 10px 20px;">&larr; ড্যাশবোর্ডে ফিরে যান</a>
+          <button type="submit" class="btn-new-action btn-profile-save" style="padding: 11px 28px; font-size: 16px;">
+            💾 প্রোফাইল সংরক্ষণ করুন
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</form>
 
 <%- include('partials/author_layout_end') %>

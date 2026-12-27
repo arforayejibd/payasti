@@ -420,22 +420,26 @@ exports.getProfilePage = (req, res) => {
 // Profile Page POST
 exports.postProfile = async (req, res) => {
   try {
-    const { display_name, email, bio, password } = req.body;
+    const { display_name, email, phone, bio, published_books, edited_littlemags, password } = req.body;
 
     let avatar = req.body.avatar !== undefined ? req.body.avatar : req.user.avatar;
     if (req.file) {
       avatar = `/uploads/${req.file.filename}`;
     }
 
+    const cleanPhone = (phone || '').trim();
+    const cleanBooks = (published_books || '').trim();
+    const cleanLittlemags = (edited_littlemags || '').trim();
+
     if (password && password.trim().length > 0) {
       const hashedPassword = bcrypt.hashSync(password.trim(), 10);
       await db.prepare(`
-        UPDATE users SET display_name = ?, email = ?, bio = ?, avatar = ?, password = ? WHERE id = ?
-      `).run(display_name.trim(), email.trim(), (bio || '').trim(), avatar, hashedPassword, req.user.id);
+        UPDATE users SET display_name = ?, email = ?, phone = ?, bio = ?, published_books = ?, edited_littlemags = ?, avatar = ?, password = ? WHERE id = ?
+      `).run(display_name.trim(), email.trim(), cleanPhone, (bio || '').trim(), cleanBooks, cleanLittlemags, avatar, hashedPassword, req.user.id);
     } else {
       await db.prepare(`
-        UPDATE users SET display_name = ?, email = ?, bio = ?, avatar = ? WHERE id = ?
-      `).run(display_name.trim(), email.trim(), (bio || '').trim(), avatar, req.user.id);
+        UPDATE users SET display_name = ?, email = ?, phone = ?, bio = ?, published_books = ?, edited_littlemags = ?, avatar = ? WHERE id = ?
+      `).run(display_name.trim(), email.trim(), cleanPhone, (bio || '').trim(), cleanBooks, cleanLittlemags, avatar, req.user.id);
     }
 
     // Refresh user object

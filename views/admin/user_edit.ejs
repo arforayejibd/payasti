@@ -60,6 +60,12 @@
         </div>
       </div>
 
+      <!-- Mobile Phone -->
+      <div class="admin-form-group">
+        <label class="admin-form-label">মোবাইল নম্বর (SMS নোটিফিকেশনের জন্য)</label>
+        <input type="tel" name="phone" value="<%= targetUser.phone || '' %>" class="admin-form-input" placeholder="017XXXXXXXX">
+      </div>
+
       <!-- Password Reset -->
       <div class="admin-form-group">
         <label class="admin-form-label">নতুন পাসওয়ার্ড (পরিবর্তন না করতে চাইলে খালি রাখুন)</label>
@@ -76,6 +82,18 @@
       <div class="admin-form-group">
         <label class="admin-form-label">সংক্ষিপ্ত লেখক পরিচিতি / বায়ো</label>
         <textarea name="bio" class="admin-form-textarea" rows="4"><%= targetUser.bio %></textarea>
+      </div>
+
+      <div class="admin-form-grid">
+        <div class="admin-form-group">
+          <label class="admin-form-label">📚 প্রকাশিত বইসমূহ</label>
+          <textarea name="published_books" class="admin-form-textarea" rows="3" placeholder="প্রকাশিত বইয়ের তালিকা..."><%= targetUser.published_books || '' %></textarea>
+        </div>
+
+        <div class="admin-form-group">
+          <label class="admin-form-label">📰 সম্পাদিত লিটলম্যাগ</label>
+          <textarea name="edited_littlemags" class="admin-form-textarea" rows="3" placeholder="সম্পাদিত লিটলম্যাগের তালিকা..."><%= targetUser.edited_littlemags || '' %></textarea>
+        </div>
       </div>
 
       <!-- Actions -->
