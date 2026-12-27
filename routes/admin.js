@@ -60,6 +60,7 @@ router.post('/comments/:id/delete', adminController.deleteComment);
 
 // 5. Books
 router.get('/books', adminController.getManageBooks);
+router.post('/books/refresh', adminController.refreshBooksFromApi);
 router.post('/books/add', upload.single('cover_image'), adminController.postAddBook);
 router.post('/books/:id/delete', adminController.deleteBook);
 

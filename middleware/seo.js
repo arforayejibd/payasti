@@ -143,7 +143,7 @@ function getBookSchema(book) {
     'description': book.description || book.title,
     'offers': {
       '@type': 'Offer',
-      'price': book.discounted_price ? book.discounted_price.replace(/[^\d]/g, '') : '',
+      'price': book.effective_price ? String(book.effective_price) : (book.discounted_price ? String(book.discounted_price).replace(/[^\d]/g, '') : ''),
       'priceCurrency': 'BDT',
       'availability': 'https://schema.org/InStock',
       'url': book.order_url || `${SITE_URL}/book/${book.slug}`

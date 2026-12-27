@@ -1,4 +1,4 @@
-const db = require('../config/database');
+const bookApiService = require('../services/bookApiService');
 const { generateSeoMeta, getBookSchema, getBreadcrumbSchema } = require('../middleware/seo');
 const { toBengaliNumber, formatBengaliDate } = require('../middleware/banglaDate');
 const { SITE_NAME, TAGLINE, NAV_MENU, EDITORIAL_BOARD, CONTACT } = require('../config/constants');
@@ -6,7 +6,7 @@ const { SITE_NAME, TAGLINE, NAV_MENU, EDITORIAL_BOARD, CONTACT } = require('../c
 // All Books Page (/books)
 exports.getBooksList = async (req, res) => {
   try {
-    const books = await db.prepare('SELECT * FROM books ORDER BY id DESC').all();
+    const { books } = await bookApiService.getBooks({ limit: 50 });
 
     const breadcrumbs = [
       { name: 'প্রচ্ছদ', url: '/' },
@@ -47,7 +47,7 @@ exports.getSingleBook = async (req, res) => {
   try {
     const { slug } = req.params;
 
-    const book = await db.prepare('SELECT * FROM books WHERE slug = ?').get(slug);
+    const book = await bookApiService.getBookBySlugOrId(slug);
 
     if (!book) {
       return res.status(404).render('error', {
@@ -60,7 +60,8 @@ exports.getSingleBook = async (req, res) => {
       });
     }
 
-    const otherBooks = await db.prepare('SELECT * FROM books WHERE id != ? ORDER BY id DESC LIMIT 6').all(book.id);
+    const { books: allBooks } = await bookApiService.getBooks({ limit: 12 });
+    const otherBooks = allBooks.filter(b => String(b.id) !== String(book.id)).slice(0, 6);
 
     const breadcrumbs = [
       { name: 'প্রচ্ছদ', url: '/' },

@@ -457,7 +457,8 @@ exports.getSitemap = async (req, res) => {
     const posts = await db.prepare("SELECT slug, published_at, updated_at FROM posts WHERE status = 'publish' ORDER BY published_at DESC").all();
     const categories = await db.prepare("SELECT slug FROM categories").all();
     const authors = await db.prepare("SELECT nicename, username FROM users WHERE role IN ('author', 'editor', 'admin')").all();
-    const books = await db.prepare("SELECT slug, created_at FROM books").all();
+    const bookApiService = require('../services/bookApiService');
+    const { books } = await bookApiService.getBooks({ limit: 50 });
 
     function escapeXml(unsafe) {
       if (!unsafe) return '';

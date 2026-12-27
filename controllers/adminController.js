@@ -8,6 +8,7 @@ const { generateSeoMeta } = require('../middleware/seo');
 const { toBengaliNumber, formatBengaliDate, generateCleanExcerpt, calculateReadingTime } = require('../middleware/banglaDate');
 const { sendAccountApprovedEmail } = require('../services/mailService');
 const { getViewsAnalytics } = require('../helpers/adminAnalyticsHelper');
+const bookApiService = require('../services/bookApiService');
 
 // ==========================================
 // 1. DASHBOARD OVERVIEW
@@ -18,14 +19,14 @@ exports.getDashboard = async (req, res) => {
     const publishedRow = await db.prepare("SELECT COUNT(*) AS total FROM posts WHERE status = 'publish'").get();
     const draftRow = await db.prepare("SELECT COUNT(*) AS total FROM posts WHERE status = 'draft'").get();
     const usersRow = await db.prepare("SELECT COUNT(*) AS total FROM users").get();
-    const booksRow = await db.prepare("SELECT COUNT(*) AS total FROM books").get();
     const totalViewsRow = await db.prepare("SELECT COALESCE(SUM(views), 0) AS total FROM posts").get();
 
     const pendingPostsCount = pendingRow ? pendingRow.total : 0;
     const publishedPostsCount = publishedRow ? publishedRow.total : 0;
     const draftPostsCount = draftRow ? draftRow.total : 0;
     const usersCount = usersRow ? usersRow.total : 0;
-    const booksCount = booksRow ? booksRow.total : 0;
+    const apiBooksRes = await bookApiService.getBooks({ limit: 50 });
+    const booksCount = (apiBooksRes.meta && apiBooksRes.meta.total) ? apiBooksRes.meta.total : apiBooksRes.books.length;
     const totalViews = totalViewsRow ? totalViewsRow.total : 0;
 
     const pendingUsersRow = await db.prepare("SELECT COUNT(1) AS total FROM users WHERE status IN ('pending_approval', 'pending_verification') OR (role = 'author' AND is_approved = 0)").get();
@@ -794,18 +795,26 @@ exports.loginAsUser = async (req, res) => {
 };
 
 // ==========================================
-// 5. MANAGE BOOKS
+// 5. MANAGE BOOKS (API Powered + Manual Fallback)
 // ==========================================
 exports.getManageBooks = async (req, res) => {
   try {
-    const books = await db.prepare('SELECT * FROM books ORDER BY id DESC').all();
+    const apiResult = await bookApiService.getBooks({ limit: 50 });
+    const apiInfo = bookApiService.getApiConfigInfo();
+    const manualBooks = await db.prepare('SELECT * FROM books ORDER BY id DESC').all();
     const seo = generateSeoMeta({ title: 'বই সম্ভার ব্যবস্থাপনা' });
 
     res.render('admin/manage_books', {
       user: req.user,
-      books,
+      books: apiResult.books,
+      apiMeta: apiResult.meta,
+      apiSource: apiResult.source,
+      apiError: apiResult.error,
+      apiInfo,
+      manualBooks,
+      refreshed: req.query.refreshed === '1',
       error: null,
-      success: null,
+      success: req.query.refreshed === '1' ? 'পয়স্তি প্রকাশন API থেকে সর্বশেষ বইয়ের তালিকা রিফ্রেশ করা হয়েছে।' : null,
       activeMenu: 'manage_books',
       seo,
       toBengaliNumber,
@@ -815,6 +824,16 @@ exports.getManageBooks = async (req, res) => {
     console.error('Error in getManageBooks:', err);
     res.redirect('/admin');
   }
+};
+
+exports.refreshBooksFromApi = async (req, res) => {
+  try {
+    bookApiService.clearCache();
+    await bookApiService.getBooks({ limit: 50, forceRefresh: true });
+  } catch (err) {
+    console.error('Error refreshing books from API:', err);
+  }
+  res.redirect('/admin/books?refreshed=1');
 };
 
 exports.postAddBook = async (req, res) => {

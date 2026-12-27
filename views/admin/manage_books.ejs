@@ -3,20 +3,170 @@
   pageBreadcrumb: 'বই সম্ভার'
 }) %>
 
-<!-- Add Book Form Card -->
+<% if (typeof success !== 'undefined' && success) { %>
+  <div style="background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 14px 18px; border-radius: 10px; margin-bottom: 20px; font-size: 16px;">
+    ✅ <%= success %>
+  </div>
+<% } %>
+
+<% if (typeof apiError !== 'undefined' && apiError) { %>
+  <div style="background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 14px 18px; border-radius: 10px; margin-bottom: 20px; font-size: 16px;">
+    ⚠️ API সংযোগে সাময়িক সমস্যা হয়েছে (<%= apiError %>)। ফলব্যাক ডেটা প্রদর্শিত হচ্ছে।
+  </div>
+<% } %>
+
+<!-- API Integration Status Card -->
 <div class="admin-card" style="margin-bottom: 28px;">
-  <div class="admin-card-header">
-    <div class="admin-card-title">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--admin-purple);">
-        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+  <div class="admin-card-header" style="background: #f0fdf4; border-bottom: 1px solid #bbf7d0;">
+    <div class="admin-card-title" style="color: #166534;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
       </svg>
-      <span>নতুন বই প্রকাশ ও যুক্ত করুন</span>
+      <span>পয়স্তি প্রকাশন API ইন্টিগ্রেশন (স্বয়ংক্রিয় বই সম্ভার)</span>
+      <span class="status-badge published" style="margin-left: 8px;">সক্রিয়</span>
     </div>
+    <form action="/admin/books/refresh" method="POST" style="margin: 0;">
+      <button type="submit" class="btn-new-action" style="padding: 8px 16px; font-size: 14px;">
+        🔄 API থেকে রিফ্রেশ করুন
+      </button>
+    </form>
   </div>
 
   <div class="admin-card-body">
-    <form action="/admin/books/add" method="POST" enctype="multipart/form-data">
+    <p style="margin: 0 0 14px 0; color: var(--admin-text-sub); font-size: 15px; line-height: 1.6;">
+      সাইটের হোমপেজ, বই সম্ভার (<a href="/books" target="_blank" style="color: var(--admin-primary); font-weight: 600;">/books</a>) এবং সার্চে প্রদর্শিত সকল বই এখন সরাসরি <strong>পয়স্তি প্রকাশন API</strong> থেকে স্বয়ংক্রিয়ভাবে লোড হচ্ছে। ম্যানুয়ালি বই এন্ট্রি করার প্রয়োজন নেই।
+    </p>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; font-size: 14px;">
+      <div>
+        <div style="color: #64748b; margin-bottom: 4px;">API Base URL</div>
+        <strong style="color: #0f172a; word-break: break-all;"><%= apiInfo && apiInfo.baseUrl ? apiInfo.baseUrl : 'https://payastiprokashon.com.bd/api/v1' %></strong>
+      </div>
+      <div>
+        <div style="color: #64748b; margin-bottom: 4px;">API Key</div>
+        <code style="background: #e2e8f0; padding: 2px 8px; border-radius: 4px; color: #0f172a;"><%= apiInfo && apiInfo.maskedKey ? apiInfo.maskedKey : 'pk_live_...' %></code>
+      </div>
+      <div>
+        <div style="color: #64748b; margin-bottom: 4px;">ডেটা উৎস ও ক্যাশ</div>
+        <strong style="color: #15803d;">
+          <%= apiSource === 'db-fallback' ? 'লোকাল ডাটাবেস (ফলব্যাক)' : 'পয়স্তি প্রকাশন লাইভ API' %>
+          (<%= toBengaliNumber((apiInfo && apiInfo.cacheTtlMinutes) || 15) %> মিনিট ক্যাশ)
+        </strong>
+      </div>
+      <div>
+        <div style="color: #64748b; margin-bottom: 4px;">সর্বশেষ সিঙ্ক</div>
+        <strong style="color: #0f172a;">
+          <%= (apiInfo && apiInfo.fetchedAt) ? new Date(apiInfo.fetchedAt).toLocaleString('bn-BD') : 'এখনো সিঙ্ক হয়নি' %>
+        </strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- API Books List -->
+<div class="admin-card" style="margin-bottom: 28px;">
+  <div class="admin-card-header">
+    <div class="admin-card-title">
+      <span>API থেকে প্রাপ্ত প্রকাশিত বইসমূহ</span>
+      <span class="admin-card-badge"><%= toBengaliNumber(books.length) %> টি বই</span>
+    </div>
+    <a href="/books" target="_blank" class="btn-view-site" style="padding: 6px 14px; font-size: 14px;">
+      সাইটে দেখুন &nearr;
+    </a>
+  </div>
+
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th style="width: 60px;">প্রচ্ছদ</th>
+          <th>বইয়ের শিরোনাম</th>
+          <th>লেখক</th>
+          <th>মূল্য</th>
+          <th>স্টক</th>
+          <th style="text-align: right;">সরাসরি লিংক</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (books && books.length > 0) { %>
+          <% books.forEach(b => { %>
+            <tr>
+              <td>
+                <% if (b.cover_image) { %>
+                  <img src="<%= b.cover_image %>" alt="<%= b.title %>" style="width: 44px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid #e2e8f0; box-shadow: 0 2px 4px rgba(0,0,0,0.08);">
+                <% } else { %>
+                  <div style="width: 44px; height: 60px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 20px; border-radius: 4px;">📖</div>
+                <% } %>
+              </td>
+              <td>
+                <div class="post-title-cell">
+                  <%= b.title %>
+                </div>
+                <% if (b.slug) { %>
+                  <div style="font-size: 13px; color: var(--admin-text-sub); margin-top: 3px;">
+                    স্লাগ: <code><%= b.slug %></code>
+                  </div>
+                <% } %>
+              </td>
+              <td>
+                <span style="font-weight: 600; color: var(--admin-text-main); font-size: 17px;"><%= b.author_name %></span>
+              </td>
+              <td>
+                <% if (b.regular_price && b.regular_price !== b.discounted_price) { %>
+                  <span style="color: #dc2626; text-decoration: line-through; font-size: 14px; margin-right: 6px;"><%= b.regular_price %></span>
+                <% } %>
+                <strong style="color: #15803d; font-size: 17px;"><%= b.discounted_price || b.regular_price %></strong>
+              </td>
+              <td>
+                <% if (b.in_stock !== false) { %>
+                  <span class="status-badge published">স্টকে আছে</span>
+                <% } else { %>
+                  <span class="status-badge pending">স্টক শেষ</span>
+                <% } %>
+              </td>
+              <td style="text-align: right;">
+                <div class="actions-group" style="justify-content: flex-end; gap: 8px;">
+                  <% if (b.book_url) { %>
+                    <a href="<%= b.book_url %>" target="_blank" rel="noopener noreferrer" class="btn-view-site" style="padding: 6px 12px; font-size: 13px;">
+                      বিস্তারিত &nearr;
+                    </a>
+                  <% } %>
+                  <% if (b.order_url) { %>
+                    <a href="<%= b.order_url %>" target="_blank" rel="noopener noreferrer" class="btn-new-action" style="padding: 6px 12px; font-size: 13px; text-decoration: none;">
+                      অর্ডার লিংক &nearr;
+                    </a>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr>
+            <td colspan="6">
+              <div class="admin-empty-state">
+                <div class="empty-icon">📚</div>
+                <div class="empty-title">API থেকে কোনো বই পাওয়া যায়নি</div>
+                <div class="empty-desc">উপরের "API থেকে রিফ্রেশ করুন" বাটনে ক্লিক করে পুনরায় চেষ্টা করুন।</div>
+              </div>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Optional Manual Fallback Section -->
+<details class="admin-card" id="add-book" style="margin-bottom: 28px;">
+  <summary class="admin-card-header" style="cursor: pointer; list-style: none;">
+    <div class="admin-card-title">
+      <span>⚙️ ঐচ্ছিক: ম্যানুয়ালি বই যুক্ত ও ফলব্যাক তালিকা (<%= toBengaliNumber((typeof manualBooks !== 'undefined' && manualBooks) ? manualBooks.length : 0) %> টি)</span>
+    </div>
+    <span style="font-size: 13px; color: var(--admin-text-sub);">ক্লিক করে খুলুন ▼</span>
+  </summary>
+
+  <div class="admin-card-body">
+    <form action="/admin/books/add" method="POST" enctype="multipart/form-data" style="margin-bottom: 24px;">
       <div class="admin-form-grid">
         <div class="admin-form-group">
           <label class="admin-form-label">বইয়ের শিরোনাম *</label>
@@ -55,101 +205,40 @@
 
       <div style="text-align: right;">
         <button type="submit" class="btn-new-action" style="padding: 10px 24px;">
-          + বইটি যুক্ত করুন
+          + ফলব্যাক বই যুক্ত করুন
         </button>
       </div>
     </form>
-  </div>
-</div>
 
-<!-- Published Books List -->
-<div class="admin-card">
-  <div class="admin-card-header">
-    <div class="admin-card-title">
-      <span>বর্তমান প্রকাশিত বইসমূহ</span>
-      <span class="admin-card-badge"><%= toBengaliNumber(books.length) %> টি বই</span>
-    </div>
-  </div>
-
-  <div class="admin-table-wrap">
-    <table class="admin-table">
-      <thead>
-        <tr>
-          <th style="width: 60px;">প্রচ্ছদ</th>
-          <th>বইয়ের শিরোনাম</th>
-          <th>লেখক</th>
-          <th>মূল্য</th>
-          <th>অর্ডার লিংক</th>
-          <th style="text-align: right;">অ্যাকশন</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% if (books && books.length > 0) { %>
-          <% books.forEach(b => { %>
+    <% if (typeof manualBooks !== 'undefined' && manualBooks && manualBooks.length > 0) { %>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
             <tr>
-              <td>
-                <% if (b.cover_image) { %>
-                  <img src="<%= b.cover_image %>" alt="<%= b.title %>" style="width: 44px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid #e2e8f0; box-shadow: 0 2px 4px rgba(0,0,0,0.08);">
-                <% } else { %>
-                  <div style="width: 44px; height: 60px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 20px; border-radius: 4px;">📖</div>
-                <% } %>
-              </td>
-              <td>
-                <div class="post-title-cell">
-                  <%= b.title %>
-                </div>
-                <% if (b.description) { %>
-                  <div style="font-size: 15px; color: var(--admin-text-sub); margin-top: 4px; max-width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                    <%= b.description %>
-                  </div>
-                <% } %>
-              </td>
-              <td>
-                <span style="font-weight: 600; color: var(--admin-text-main); font-size: 18px;"><%= b.author_name %></span>
-              </td>
-              <td>
-                <% if (b.regular_price) { %>
-                  <span style="color: #dc2626; text-decoration: line-through; font-size: 15px; margin-right: 6px;"><%= b.regular_price %></span>
-                <% } %>
-                <strong style="color: #15803d; font-size: 18px;"><%= b.discounted_price %></strong>
-              </td>
-              <td>
-                <% if (b.order_url) { %>
-                  <a href="<%= b.order_url %>" target="_blank" class="btn-view-site" style="padding: 6px 12px; font-size: 14px;">
-                    অর্ডার লিংক &nearr;
-                  </a>
-                <% } else { %>
-                  <span style="color: #94a3b8;">-</span>
-                <% } %>
-              </td>
-              <td>
-                <div class="actions-group" style="justify-content: flex-end;">
-                  <form action="/admin/books/<%= b.id %>/delete" method="POST" style="display: inline;" onsubmit="return confirm('বইটি কি ডিলিট করতে চান?');">
-                    <button type="submit" class="btn-table-action btn-reject" title="বইটি ডিলিট করুন">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="3 6 5 6 21 6"></polyline>
-                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                      </svg>
-                    </button>
-                  </form>
-                </div>
-              </td>
+              <th>বইয়ের শিরোনাম</th>
+              <th>লেখক</th>
+              <th>মূল্য</th>
+              <th style="text-align: right;">অ্যাকশন</th>
             </tr>
-          <% }) %>
-        <% } else { %>
-          <tr>
-            <td colspan="6">
-              <div class="admin-empty-state">
-                <div class="empty-icon">📚</div>
-                <div class="empty-title">বর্তমানে কোনো বই যুক্ত নেই</div>
-                <div class="empty-desc">উপরের ফর্ম ব্যবহার করে নতুন বই প্রকাশ করুন।</div>
-              </div>
-            </td>
-          </tr>
-        <% } %>
-      </tbody>
-    </table>
+          </thead>
+          <tbody>
+            <% manualBooks.forEach(mb => { %>
+              <tr>
+                <td><%= mb.title %></td>
+                <td><%= mb.author_name %></td>
+                <td><%= mb.discounted_price || mb.regular_price %></td>
+                <td style="text-align: right;">
+                  <form action="/admin/books/<%= mb.id %>/delete" method="POST" style="display: inline;" onsubmit="return confirm('বইটি কি ডিলিট করতে চান?');">
+                    <button type="submit" class="btn-table-action btn-reject" title="বইটি ডিলিট করুন">মুছুন</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
   </div>
-</div>
+</details>
 
 <%- include('partials/admin_layout_end') %>

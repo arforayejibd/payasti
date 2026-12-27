@@ -4,6 +4,7 @@ const { toBengaliNumber, formatBengaliDate, formatCardExcerpt } = require('../mi
 const { SITE_NAME, TAGLINE, NAV_MENU, EDITORIAL_BOARD, CONTACT } = require('../config/constants');
 
 const postController = require('./postController');
+const bookApiService = require('../services/bookApiService');
 
 exports.getHomePage = async (req, res) => {
   try {
@@ -24,8 +25,8 @@ exports.getHomePage = async (req, res) => {
       }
     }
 
-    // 1. Fetch Books
-    const books = await db.prepare('SELECT id, title, slug, author_name, cover_image, regular_price, discounted_price, order_url FROM books ORDER BY id DESC LIMIT 30').all();
+    // 1. Fetch Books from Payasti Prokashon API (cached with DB fallback)
+    const { books } = await bookApiService.getBooks({ limit: 30 });
 
     // 2. Fetch Featured Posts (4 posts for the 4-column grid, newest first)
     const cardFields = `

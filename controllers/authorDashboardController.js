@@ -126,8 +126,9 @@ exports.getDashboard = async (req, res) => {
     const notices = await db.prepare("SELECT * FROM notices WHERE type = 'notice' AND is_active = 1 AND TRIM(content) != '' ORDER BY id DESC LIMIT 1").all();
     const ads = await db.prepare("SELECT * FROM notices WHERE type = 'ad' AND is_active = 1 ORDER BY id DESC LIMIT 1").all();
 
-    // 9. Books Showcase (all books for carousel)
-    const books = await db.prepare('SELECT * FROM books ORDER BY id DESC LIMIT 24').all();
+    // 9. Books Showcase (all books for carousel via API)
+    const bookApiService = require('../services/bookApiService');
+    const { books } = await bookApiService.getBooks({ limit: 24 });
 
     const seo = generateSeoMeta({
       title: 'লেখক প্যানেল - ড্যাশবোর্ড'

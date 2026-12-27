@@ -530,12 +530,8 @@ exports.apiSearch = async (req, res) => {
       LIMIT 6
     `).all(searchTerm, searchTerm, searchTerm);
 
-    const books = await db.prepare(`
-      SELECT id, title, slug, author_name, cover_image, discounted_price, order_url
-      FROM books
-      WHERE title LIKE ? OR author_name LIKE ?
-      LIMIT 3
-    `).all(searchTerm, searchTerm);
+    const bookApiService = require('../services/bookApiService');
+    const books = await bookApiService.searchBooks(query, 3);
 
     res.json({ posts, books });
   } catch (err) {
