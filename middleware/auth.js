@@ -33,7 +33,7 @@ async function checkUser(req, res, next) {
 
   try {
     const decoded = jwt.verify(token, JWT_SECRET);
-    const user = await db.prepare('SELECT id, wp_id, username, email, display_name, nicename, role, avatar, bio, status, email_verified, is_approved, registered_at FROM users WHERE id = ?').get(decoded.id);
+    const user = await db.prepare('SELECT id, wp_id, username, email, phone, display_name, nicename, role, avatar, bio, published_books, edited_littlemags, status, email_verified, is_approved, registered_at FROM users WHERE id = ?').get(decoded.id);
     if (user && user.status !== 'suspended' && (user.role === 'admin' || (user.email_verified && user.is_approved) || hasImpersonationSession)) {
       req.user = user;
       res.locals.user = user;
